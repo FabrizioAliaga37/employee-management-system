@@ -1,0 +1,12 @@
+html { font-size: 14px; position: relative; min-height: 100%; }
+
+@media (min-width: 768px) {
+  html { font-size: 16px; }
+}
+
+.table-report tfoot td { font-weight: 600; border-top: 2px solid #adb5bd; }
+.numeric { text-align: right; white-space: nowrap; font-variant-numeric: tabular-nums; }
+.stat-card .stat-value { font-size: 1.65rem; font-weight: 600; line-height: 1.2; }
+.stat-card .stat-label { text-transform: uppercase; letter-spacing: .04em; font-size: .75rem; }
+.share-bar { background: #e9ecef; border-radius: .2rem; height: .5rem; min-width: 60px; }
+.share-bar > span { display: block; height: 100%; border-radius: .2rem; background: #0d6efd; }

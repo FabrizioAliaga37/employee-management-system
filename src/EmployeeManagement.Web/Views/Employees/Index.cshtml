@@ -1,0 +1,89 @@
+@model EmployeeIndexViewModel
+@{
+    ViewData["Title"] = "Employees";
+    string Money(decimal v) => v.ToString("N2");
+}
+
+<div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-3">
+    <div>
+        <h1 class="h3 mb-1">Employees</h1>
+        <p class="text-muted mb-0 small">
+            @Model.Employees.Count matching employee(s). Salary figures are annual and in @Model.CurrencyCode.
+        </p>
+    </div>
+    <a class="btn btn-primary" asp-action="Create">Add employee</a>
+</div>
+
+<form method="get" class="card card-body bg-light mb-3">
+    <div class="row g-2 align-items-end">
+        <div class="col-md-5">
+            <label for="search" class="form-label small mb-1">Search name, email or job title</label>
+            <input type="search" class="form-control" id="search" name="search" value="@Model.Search" />
+        </div>
+        <div class="col-md-4">
+            <label for="departmentId" class="form-label small mb-1">Department</label>
+            @* Html.DropDownList, not a plain select: it reads the bound departmentId
+               back out of ModelState so the filter keeps its selection after a search. *@
+            @Html.DropDownList("departmentId", Model.Departments, "All departments",
+                new { @class = "form-select", id = "departmentId" })
+        </div>
+        <div class="col-md-3 d-flex justify-content-between align-items-center">
+            <div class="form-check">
+                <input class="form-check-input" type="checkbox" id="includeInactive"
+                       name="includeInactive" value="true" checked="@Model.IncludeInactive" />
+                <label class="form-check-label small" for="includeInactive">Include leavers</label>
+            </div>
+            <div>
+                <button type="submit" class="btn btn-outline-primary">Filter</button>
+                <a class="btn btn-link btn-sm" asp-action="Index">Reset</a>
+            </div>
+        </div>
+    </div>
+</form>
+
+@if (Model.Employees.Count == 0)
+{
+    <div class="alert alert-info">No employees match those filters.</div>
+}
+else
+{
+    <div class="table-responsive">
+        <table class="table table-hover align-middle">
+            <thead class="table-light">
+                <tr>
+                    <th scope="col">Name</th>
+                    <th scope="col">Job title</th>
+                    <th scope="col">Department</th>
+                    <th scope="col" class="numeric">Gross</th>
+                    <th scope="col" class="numeric">Tax</th>
+                    <th scope="col" class="numeric">Net</th>
+                    <th scope="col" class="text-end">Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+            @foreach (var row in Model.Employees)
+            {
+                <tr class="@(row.Employee.IsActive ? null : "table-secondary")">
+                    <th scope="row" class="fw-normal">
+                        <a asp-action="Details" asp-route-id="@row.Employee.Id">@row.Employee.FullName</a>
+                        @if (!row.Employee.IsActive)
+                        {
+                            <span class="badge text-bg-secondary ms-1">Leaver</span>
+                        }
+                        <div class="small text-muted">@row.Employee.Email</div>
+                    </th>
+                    <td>@row.Employee.JobTitle</td>
+                    <td>@row.Employee.Department?.Name</td>
+                    <td class="numeric">@Money(row.Pay.Gross)</td>
+                    <td class="numeric text-danger">@Money(row.Pay.Tax)</td>
+                    <td class="numeric">@Money(row.Pay.Net)</td>
+                    <td class="text-end text-nowrap">
+                        <a class="btn btn-sm btn-outline-secondary" asp-action="Edit" asp-route-id="@row.Employee.Id">Edit</a>
+                        <a class="btn btn-sm btn-outline-danger" asp-action="Delete" asp-route-id="@row.Employee.Id">Delete</a>
+                    </td>
+                </tr>
+            }
+            </tbody>
+        </table>
+    </div>
+}

@@ -1,0 +1,45 @@
+@model IReadOnlyList<DepartmentListItem>
+@{ ViewData["Title"] = "Departments"; }
+
+<div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-3">
+    <h1 class="h3 mb-0">Departments</h1>
+    <a class="btn btn-primary" asp-action="Create">New department</a>
+</div>
+
+@if (Model.Count == 0)
+{
+    <div class="alert alert-info">No departments yet. Create one before adding employees.</div>
+}
+else
+{
+    <div class="table-responsive">
+        <table class="table table-hover align-middle">
+            <thead class="table-light">
+                <tr>
+                    <th scope="col">Name</th>
+                    <th scope="col">Description</th>
+                    <th scope="col" class="numeric">Active employees</th>
+                    <th scope="col" class="text-end">Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+            @foreach (var department in Model)
+            {
+                <tr>
+                    <th scope="row" class="fw-semibold">@department.Name</th>
+                    <td class="text-muted">@(string.IsNullOrWhiteSpace(department.Description) ? "-" : department.Description)</td>
+                    <td class="numeric">
+                        <a asp-controller="Employees" asp-action="Index" asp-route-departmentId="@department.Id">
+                            @department.EmployeeCount
+                        </a>
+                    </td>
+                    <td class="text-end">
+                        <a class="btn btn-sm btn-outline-secondary" asp-action="Edit" asp-route-id="@department.Id">Edit</a>
+                        <a class="btn btn-sm btn-outline-danger" asp-action="Delete" asp-route-id="@department.Id">Delete</a>
+                    </td>
+                </tr>
+            }
+            </tbody>
+        </table>
+    </div>
+}

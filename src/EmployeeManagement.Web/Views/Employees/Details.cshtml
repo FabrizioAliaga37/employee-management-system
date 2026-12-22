@@ -1,0 +1,93 @@
+@model EmployeeRow
+@{
+    ViewData["Title"] = Model.Employee.FullName;
+    var currency = ViewBag.CurrencyCode as string ?? "CAD";
+    var taxRate = (decimal)(ViewBag.TaxRate ?? 0.10m);
+    string Money(decimal v) => v.ToString("N2");
+}
+
+<div class="d-flex justify-content-between align-items-start flex-wrap gap-2 mb-3">
+    <div>
+        <h1 class="h3 mb-1">
+            @Model.Employee.FullName
+            @if (!Model.Employee.IsActive)
+            {
+                <span class="badge text-bg-secondary align-middle">Leaver</span>
+            }
+        </h1>
+        <p class="text-muted mb-0">@Model.Employee.JobTitle &middot; @Model.Employee.Department?.Name</p>
+    </div>
+    <div class="text-nowrap">
+        <a class="btn btn-outline-secondary" asp-action="Edit" asp-route-id="@Model.Employee.Id">Edit</a>
+        @if (Model.Employee.IsActive)
+        {
+            <form asp-action="Deactivate" asp-route-id="@Model.Employee.Id" method="post" class="d-inline">
+                <button type="submit" class="btn btn-outline-warning">Mark as leaver</button>
+            </form>
+        }
+    </div>
+</div>
+
+<div class="row g-3">
+    <div class="col-lg-6">
+        <div class="card h-100">
+            <div class="card-header">Details</div>
+            <dl class="card-body row mb-0">
+                <dt class="col-sm-4">Email</dt>
+                <dd class="col-sm-8">@Model.Employee.Email</dd>
+
+                <dt class="col-sm-4">Department</dt>
+                <dd class="col-sm-8">@Model.Employee.Department?.Name</dd>
+
+                <dt class="col-sm-4">Job title</dt>
+                <dd class="col-sm-8">@Model.Employee.JobTitle</dd>
+
+                <dt class="col-sm-4">Hire date</dt>
+                <dd class="col-sm-8">@Model.Employee.HireDate.ToString("d MMMM yyyy")</dd>
+
+                <dt class="col-sm-4">Status</dt>
+                <dd class="col-sm-8 mb-0">@(Model.Employee.IsActive ? "Currently employed" : "Left the organisation")</dd>
+            </dl>
+        </div>
+    </div>
+
+    <div class="col-lg-6">
+        <div class="card h-100">
+            <div class="card-header">Pay &amp; tax (@currency)</div>
+            <div class="table-responsive">
+                <table class="table mb-0">
+                    <thead class="table-light">
+                        <tr>
+                            <th scope="col"></th>
+                            <th scope="col" class="numeric">Annual</th>
+                            <th scope="col" class="numeric">Monthly</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <th scope="row" class="fw-normal">Gross salary</th>
+                            <td class="numeric">@Money(Model.Pay.Gross)</td>
+                            <td class="numeric">@Money(Model.Pay.MonthlyGross)</td>
+                        </tr>
+                        <tr>
+                            <th scope="row" class="fw-normal">Tax @taxRate.ToString("P0")</th>
+                            <td class="numeric text-danger">@Money(Model.Pay.Tax)</td>
+                            <td class="numeric text-danger">@Money(Model.Pay.MonthlyTax)</td>
+                        </tr>
+                        <tr class="table-light">
+                            <th scope="row">Net pay</th>
+                            <td class="numeric fw-semibold">@Money(Model.Pay.Net)</td>
+                            <td class="numeric fw-semibold">@Money(Model.Pay.MonthlyNet)</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+            <div class="card-footer small text-muted">
+                Monthly figures are the annual amounts divided by 12 and rounded to the cent,
+                so twelve months may differ from the annual total by a few cents.
+            </div>
+        </div>
+    </div>
+</div>
+
+<a class="btn btn-link mt-3 px-0" asp-action="Index">Back to employees</a>

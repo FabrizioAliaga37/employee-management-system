@@ -1,0 +1,93 @@
+@model PayrollReportViewModel
+@{
+    ViewData["Title"] = "Overview";
+    string Money(decimal v) => v.ToString("N2");
+}
+
+<div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-4">
+    <div>
+        <h1 class="h3 mb-1">Overview</h1>
+        <p class="text-muted mb-0">Current active headcount and payroll cost, in @Model.CurrencyCode.</p>
+    </div>
+    <div class="d-flex gap-2">
+        <a class="btn btn-primary" asp-controller="Employees" asp-action="Create">Add employee</a>
+        <a class="btn btn-outline-secondary" asp-controller="Reports" asp-action="Payroll">Open report</a>
+    </div>
+</div>
+
+<div class="row g-3 mb-4">
+    <div class="col-6 col-lg-3">
+        <div class="card stat-card h-100">
+            <div class="card-body">
+                <div class="stat-label text-muted">Active employees</div>
+                <div class="stat-value">@Model.Totals.Headcount</div>
+            </div>
+        </div>
+    </div>
+    <div class="col-6 col-lg-3">
+        <div class="card stat-card h-100">
+            <div class="card-body">
+                <div class="stat-label text-muted">Departments</div>
+                <div class="stat-value">@Model.Totals.DepartmentCount</div>
+            </div>
+        </div>
+    </div>
+    <div class="col-6 col-lg-3">
+        <div class="card stat-card h-100">
+            <div class="card-body">
+                <div class="stat-label text-muted">Gross payroll</div>
+                <div class="stat-value">@Money(Model.Totals.TotalGross)</div>
+            </div>
+        </div>
+    </div>
+    <div class="col-6 col-lg-3">
+        <div class="card stat-card h-100 border-warning-subtle">
+            <div class="card-body">
+                <div class="stat-label text-muted">Tax at @Model.TaxRate.ToString("P0")</div>
+                <div class="stat-value">@Money(Model.Totals.TotalTax)</div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@if (!Model.HasData)
+{
+    <div class="alert alert-info">
+        There are no active employees yet.
+        <a asp-controller="Employees" asp-action="Create">Add the first one</a>.
+    </div>
+}
+else
+{
+    <div class="card">
+        <div class="card-header d-flex justify-content-between align-items-center">
+            <span>Payroll by department</span>
+            <a class="small" asp-controller="Reports" asp-action="Payroll">Full report &rarr;</a>
+        </div>
+        <div class="table-responsive">
+            <table class="table table-sm table-hover mb-0">
+                <thead>
+                    <tr>
+                        <th scope="col">Department</th>
+                        <th scope="col" class="numeric">Headcount</th>
+                        <th scope="col" class="numeric">Gross</th>
+                        <th scope="col" class="numeric">Tax</th>
+                        <th scope="col" class="numeric">Net</th>
+                    </tr>
+                </thead>
+                <tbody>
+                @foreach (var row in Model.Rows)
+                {
+                    <tr>
+                        <td>@row.DepartmentName</td>
+                        <td class="numeric">@row.Headcount</td>
+                        <td class="numeric">@Money(row.TotalGross)</td>
+                        <td class="numeric">@Money(row.TotalTax)</td>
+                        <td class="numeric">@Money(row.TotalNet)</td>
+                    </tr>
+                }
+                </tbody>
+            </table>
+        </div>
+    </div>
+}

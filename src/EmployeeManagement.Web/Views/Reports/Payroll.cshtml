@@ -1,0 +1,100 @@
+@model PayrollReportViewModel
+@{
+    ViewData["Title"] = "Payroll report";
+    string Money(decimal v) => v.ToString("N2");
+}
+
+<div class="d-flex justify-content-between align-items-start flex-wrap gap-2 mb-3">
+    <div>
+        <h1 class="h3 mb-1">Payroll cost by department</h1>
+        <p class="text-muted mb-0">
+            Annual gross salary, tax at @Model.TaxRate.ToString("P0") and resulting net pay.
+            All figures in @Model.CurrencyCode.
+        </p>
+    </div>
+    <a class="btn btn-outline-secondary"
+       asp-action="PayrollCsv" asp-route-includeInactive="@Model.IncludeInactive">Download CSV</a>
+</div>
+
+<form method="get" class="card card-body bg-light mb-3">
+    <div class="form-check">
+        <input class="form-check-input" type="checkbox" id="includeInactive"
+               name="includeInactive" value="true" checked="@Model.IncludeInactive"
+               onchange="this.form.submit()" />
+        <label class="form-check-label" for="includeInactive">
+            Include leavers (inactive employees)
+        </label>
+    </div>
+    <div class="form-text">
+        By default the report shows only currently employed staff, because that is
+        what next year's payroll will actually cost.
+    </div>
+</form>
+
+@if (!Model.HasData)
+{
+    <div class="alert alert-info mb-0">No employees match this report.</div>
+}
+else
+{
+    <div class="table-responsive">
+        <table class="table table-striped table-report align-middle">
+            <caption class="small text-muted">
+                Generated @Model.GeneratedAtUtc.ToString("yyyy-MM-dd HH:mm") UTC.
+                Tax is calculated per employee and then summed.
+            </caption>
+            <thead class="table-light">
+                <tr>
+                    <th scope="col">Department</th>
+                    <th scope="col" class="numeric">Headcount</th>
+                    <th scope="col" class="numeric">Gross salary</th>
+                    <th scope="col" class="numeric">Tax @Model.TaxRate.ToString("P0")</th>
+                    <th scope="col" class="numeric">Net pay</th>
+                    <th scope="col" class="numeric">Average salary</th>
+                    <th scope="col" class="numeric">Range</th>
+                    <th scope="col" style="min-width:140px">Share of payroll</th>
+                </tr>
+            </thead>
+            <tbody>
+            @foreach (var row in Model.Rows)
+            {
+                <tr>
+                    <th scope="row" class="fw-normal">
+                        <a asp-controller="Employees" asp-action="Index"
+                           asp-route-departmentId="@row.DepartmentId"
+                           asp-route-includeInactive="@Model.IncludeInactive">@row.DepartmentName</a>
+                    </th>
+                    <td class="numeric">@row.Headcount</td>
+                    <td class="numeric">@Money(row.TotalGross)</td>
+                    <td class="numeric text-danger">@Money(row.TotalTax)</td>
+                    <td class="numeric">@Money(row.TotalNet)</td>
+                    <td class="numeric">@(row.Headcount == 0 ? "-" : Money(row.AverageSalary))</td>
+                    <td class="numeric small text-muted">
+                        @(row.Headcount == 0 ? "-" : $"{Money(row.LowestSalary)} - {Money(row.HighestSalary)}")
+                    </td>
+                    <td>
+                        <div class="d-flex align-items-center gap-2">
+                            <div class="share-bar flex-grow-1">
+                                <span style="width:@(row.ShareOfPayrollPercent.ToString("0.0", System.Globalization.CultureInfo.InvariantCulture))%"></span>
+                            </div>
+                            <span class="small text-muted">@row.ShareOfPayrollPercent.ToString("0.0")%</span>
+                        </div>
+                    </td>
+                </tr>
+            }
+            </tbody>
+            <tfoot>
+                <tr>
+                    <td>Total</td>
+                    <td class="numeric">@Model.Totals.Headcount</td>
+                    <td class="numeric">@Money(Model.Totals.TotalGross)</td>
+                    <td class="numeric text-danger">@Money(Model.Totals.TotalTax)</td>
+                    <td class="numeric">@Money(Model.Totals.TotalNet)</td>
+                    <td class="numeric">@Money(Model.Totals.AverageSalary)</td>
+                    <td></td>
+                    <td class="numeric">100.0%</td>
+                </tr>
+            </tfoot>
+        </table>
+    </div>
+}

@@ -1,0 +1,21 @@
+@model Employee
+@{ ViewData["Title"] = "Delete employee"; }
+
+<h1 class="h3 mb-3">Delete employee</h1>
+
+<div class="alert alert-warning">
+    Deleting removes the record permanently and changes historical department totals.
+    If this person has simply left, use <strong>Mark as leaver</strong> instead.
+</div>
+
+<p>
+    Delete <strong>@Model.FullName</strong> (@Model.JobTitle, @Model.Department?.Name)?
+</p>
+
+<form asp-action="Delete" asp-route-id="@Model.Id" method="post" class="d-inline">
+    <button type="submit" class="btn btn-danger">Delete permanently</button>
+    <a class="btn btn-link" asp-action="Index">Cancel</a>
+</form>
+<form asp-action="Deactivate" asp-route-id="@Model.Id" method="post" class="d-inline ms-2">
+    <button type="submit" class="btn btn-outline-warning">Mark as leaver instead</button>
+</form>
